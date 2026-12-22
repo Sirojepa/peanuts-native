@@ -18,3 +18,4 @@ sys_resource	0x0
 mem_used	0x8000000
 shader_groups	/WillowGame/CookedSwitch/GlobalShaderCache=global /WillowGame/CookedSwitch/=willow /WillowGame/DLC/=dlc
 shader_note	Unreal Engine 3 DNBC shader caches (GlobalShaderCache and CookedSwitch .xxx packages)
+baseline	3
