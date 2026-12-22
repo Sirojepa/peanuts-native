@@ -8,7 +8,7 @@ of the games scripts/vk_impact.py measured (or how to measure them). It never re
 --base     the branch the PR targets (default: upstream/dev, else origin/dev, else dev)
 --vk-work  the --work folder of vk_impact.py: its translator entries go into the report
 --json     the same analysis as JSON, for a script
-A smoke route is a games/<id>/smoke.tsv that scripts/regress.py runs: one with only android_ rows is a phone's (device_smoke.py), not a route (vk_impact.py).
+A smoke route is a games/<id>/smoke.tsv with rows that are not android_ ones: one with only android_ rows is a phone's (device_smoke.py), not a route (vk_impact.py).
 Exit 0, or 2 on a usage or git error.
 """
 import argparse
@@ -100,7 +100,7 @@ def analyze(base, head, vk_work=None):
     paths = [p for p, st in status.items() if st != 'D']
     data = {'base': base, 'head': head, 'shared': [], 'areas': [], 'chain': [p for p in paths if vk_impact.CHAIN.match(p)], 'profiles': None,
             'suggested': None, 'shortlist': [],
-            # every changed path: the split's packer/romfs.py or ios_metal.py is not every-game code
+            # every changed path: the split's packer/romfs.py is not every-game code
             'shader_impact': vk_impact.impact_lines(vk_work, base, head, paths)}
     shared = sorted(p for p in paths if pr.EVERY_GAME.match(p) and not pr.TESTS.search(p))
     if not shared: return data

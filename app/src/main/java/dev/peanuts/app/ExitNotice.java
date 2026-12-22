@@ -59,12 +59,12 @@ final class ExitNotice {
         return "java".equals(st) || "native".equals(st) || "host_exit".equals(st);
     }
 
-    /** PEANUTS: phones without low-memory kill reporting can record the kill as SIGKILL instead. */
+    /** phones without low-memory kill reporting can record the kill as SIGKILL instead. */
     static boolean reducePackWorkers(int reason, int status, boolean reportsMemoryKills) {
         return reducePackWorkers(reason, status, reportsMemoryKills, null);
     }
 
-    /** PEANUTS: also step down on a native allocator OOM abort (CRASH_NATIVE with an out-of-memory tombstone abort_message). */
+    /** also step down on a native allocator OOM abort (CRASH_NATIVE with an out-of-memory tombstone abort_message). */
     static boolean reducePackWorkers(int reason, int status, boolean reportsMemoryKills, String abortMessage) {
         if (reason == LOW_MEMORY || (reason == SIGNALED && status == 9 && !reportsMemoryKills)) return true;
         if (reason != CRASH_NATIVE || abortMessage == null) return false;
@@ -165,5 +165,16 @@ final class ExitNotice {
     static String exceptionLine(String cls, String msg) {
         String s = msg == null ? cls : cls + ": " + msg;
         return s.replace('\n', ' ').replace('\r', ' ');
+    }
+
+    static final String SHARE_TAIL = "Share log sends the log of that run, which says more.";
+
+    /** The notice's words when its button is Share or send (peanuts-native.dev or another app) */
+    static String siteWords(String text) { return text.replace(SHARE_TAIL, "Share or send gives the log of that run, which says more, to peanuts-native.dev or another app."); }
+
+    /** A report note from the notice: its first paragraph ("<game>: <what happened>"), at most 300 characters */
+    static String noteOf(String text) {
+        String first = text == null ? "" : text.split("\n\n", 2)[0].trim();
+        return first.isEmpty() ? null : "Game stopped: " + (first.length() > 300 ? first.substring(0, 300) : first);
     }
 }
