@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * PEANUTS: the overlay's top-right block as a label / value table (Overlay.tick hands its readings here). Built from spans only, because the upstream path draws a
+ * the overlay's top-right block as a label / value table (Overlay.tick hands its readings here). Built from spans only, because the upstream path draws a
  * CharSequence into a bitmap and redraws when Overlay.key (text and colours) changes: a row is a RowSpan (icon, label, right-aligned value, all rows one width) and
  * the frame-time histogram a ReplacementSpan over a placeholder whose chars encode the bars (so a new frame changes the key). The table is in the pill's look
  * (its background, colours and icons), its rows in groups set apart by room: the frames (fps, graph, 1% low, frame time, GPU, CPU clock), the phone (temperature,
@@ -73,10 +73,14 @@ public final class Hud {
     }
 
     /** The style: "table" until the player picked one */
-    static String style(SharedPreferences p) { return p.getString(STYLE, "table"); }   // PEANUTS: Table stays the default; the pill is a choice (#538)
+    static String style(SharedPreferences p) { return p.getString(STYLE, "table"); }   // Table stays the default; the pill is a choice (#538)
 
     /** Whether the overlay style is "classic" */
     public static boolean classic(Context c) { return "classic".equals(style(prefs(c))); }
+
+    /** The frame generator the host runs ("ZeroFG", "LSFG"; null: none, or a host that names none), set by Overlay.tick before table: the table's FG row, the pill's rate */
+    private static volatile String generator;
+    public static void generator(String name) { generator = name; }
 
     /** The place: the player's, else the top centre for the pill and the top right for the taller table and classic blocks */
     static String corner(SharedPreferences p) { return p.getString(CORNER, "pill".equals(style(p)) ? "tc" : "tr"); }
@@ -144,6 +148,8 @@ public final class Hud {
             h.hist = FrameStats.placeholder(frames, n - shown, shown, target);
             rows.add(h);
         }
+        String gen = generator;
+        if (fps && gen != null && (rate[3] == 1 || rate[3] == 2)) rows.add(row(0, "FG", gen, -1, 0));   // the generator under the frame rate (Overlay.tick sets it)
         float low = n >= 10 ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
         if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% low", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
         if (ft) rows.add(row(0, "Frame", fmt("%.1f ms", rate[2]), -1, pace));
@@ -161,10 +167,8 @@ public final class Hud {
             float w = power(c, charging);
             if (!Float.isNaN(w)) rows.add(row(1, "Power", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
         }
-        if (has.test("battery") && batLevel >= 0) {
-            int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
-            rows.add(row(1, "Battery", (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
-        }
+        String battery = FrameStats.batteryText(has.test("battery"), batTemp, batLevel);
+        if (!battery.isEmpty()) rows.add(row(1, "Battery", battery, IconSpan.BATTERY, FrameStats.batteryLevel(batTemp)));
         if (has.test("memory")) {
             // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
             if (rss >= 0) rows.add(row(1, "Game", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
@@ -406,7 +410,7 @@ public final class Hud {
         SpannableStringBuilder s = new SpannableStringBuilder();
         int chipEnd = 0;   // the frame rate segment (ChipSpan) ends here
         if (fps) {
-            String v = !fresh ? "--" : rate[3] == 1 || rate[3] == 2 ? String.format(Locale.ROOT, "%.0f→%.0f", rate[0], rate[1]) : String.format(Locale.ROOT, "%.0f", rate[0]);
+            String v = !fresh ? "--" : rate[3] == 1 || rate[3] == 2 ? FrameStats.fgRate(generator, rate[0], rate[1]) : String.format(Locale.ROOT, "%.0f", rate[0]);   // "ZeroFG 30→60"
             int lv = fresh && !Float.isNaN(target) && !Float.isNaN(rate[2]) ? FrameStats.level(rate[2], target) : 0;
             int col = lv == 2 ? RED : lv == 1 ? dev.peanuts.ingame.Look.BAD : dev.peanuts.ingame.Look.YELLOW;
             s.append(v).append(" FPS");
@@ -437,13 +441,12 @@ public final class Hud {
             int lv = t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0;
             if (has.test("soc") || lv > 0) { icon(d, IconSpan.TEMP, lv); put(d, t + "°", secondary(lv), SECONDARY_SIZE, false); }
         }
-        if (batLevel >= 0) {
+        String battery = FrameStats.batteryText(has.test("battery"), batTemp, batLevel);
+        if (!battery.isEmpty()) {
             int lv = FrameStats.batteryLevel(batTemp);
-            if (has.test("battery") || lv > 0) {
-                icon(d, IconSpan.BATTERY, lv);
-                float w = has.test("power") ? power(c, charging) : Float.NaN;
-                put(d, (lv > 0 && !Float.isNaN(batTemp) ? String.format(Locale.ROOT, "%.0f° ", batTemp) : "") + batLevel + "%" + FrameStats.powerText(w, charging), secondary(lv), SECONDARY_SIZE, false);
-            }
+            icon(d, IconSpan.BATTERY, lv);
+            float w = has.test("power") ? power(c, charging) : Float.NaN;
+            put(d, battery + FrameStats.powerText(w, charging), secondary(lv), SECONDARY_SIZE, false);
         }
         if (memTotal > 0) {
             int lv = FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow);
