@@ -30,4 +30,4 @@ shader_groups	/WillowGame/CookedSwitch/GlobalShaderCache=global /WillowGame/Cook
 shader_note	Unreal Engine 3 DNBC shader caches (GlobalShaderCache and CookedSwitch .xxx packages)
 
 # ---- Debug shader dump ----
-env	DM_NVN_SHDUMP=/storage/emulated/0/Download/bl2_shdump
+baseline	1
