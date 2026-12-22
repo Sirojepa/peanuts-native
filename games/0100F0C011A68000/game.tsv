@@ -19,3 +19,4 @@ shader_groups	/=romfs
 shader_note	Tales from the Borderlands Telltale Tool shaders
 fps_limit_present	1
 fps_limit_max	120
+baseline	3

@@ -1,10 +1,16 @@
 # Tales from the Borderlands (`0100F0C011A68000`)
 
-<!-- PEANUTS: a Peanuts Native profile and note (Banana Native has none for this title). -->
+<!-- games table row: sdk=11.4.3 | engine=Telltale Tool -->
 
 Base `v0` (`1.0.0`). Telltale Tool with NVN graphics.
 
-**Status (current):** boots and plays on Android. On a Retroid Pocket 5 (Snapdragon 865, Adreno 650) with Turnip it boots, passes the title screen, and plays the opening gameplay with all 7,028 shaders compiled. Not run on Mac.
+## Status
+
+Boots and plays on Android. On a Retroid Pocket 5 (Snapdragon 865, Adreno 650) with Mesa Turnip it boots, passes the title screen, and plays the opening gameplay at 60 fps (frame times around 16.6 ms; 33.3 ms at the 30 fps cap) with all 7,028 shaders compiled and saving working cleanly. Not run on Mac.
+
+## Tested on
+
+- Retroid Pocket 5 (Snapdragon 865, Adreno 650, 8 GB RAM, Android 13) with Mesa Turnip and Qualcomm system driver.
 
 ## Builds
 
@@ -14,8 +20,6 @@ Base `v0` (`1.0.0`). Telltale Tool with NVN graphics.
 | `sdk` | `d9add76fc264863d85fbbd1d70076c76` |
 
 ## What it needs
-
-The profile was written from the survey and shader split:
 
 | Setting | Where | Why |
 | --- | --- | --- |
@@ -27,11 +31,7 @@ The profile was written from the survey and shader split:
 ## Files and shaders
 
 - RomFS: 87 `.ttarch2` and movie files.
-- `shader_split.py` found 7,028 shaders: 69 compute, 5,822 pixel, 1,137 vertex. All 7,028 come from `romfs`. It found 69 compute shader answers and 0 variation pairs.
-
-## Frame rate
-
-- **Current (Turnip, opening area):** tested on Retroid Pocket 5.
+- `shader_split.py` found 7,028 shaders: 69 compute, 5,822 pixel, 1,137 vertex (all from `romfs`), 69 compute shader answers, and 0 variation pairs.
 
 ## Open
 
