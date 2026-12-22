@@ -1,4 +1,4 @@
 # Borderlands 2 (010096F00FF22000) boot and opening gameplay smoke route
-android_save	new
-android_keys	F1000:A,F1300:A
-android_reach	73050@120
+save	new
+keys	F1000:A,F1300:A
+reach	73050@120
